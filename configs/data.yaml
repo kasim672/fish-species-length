@@ -36,6 +36,22 @@ datasets:
         bytes: 690065843
         md5: 557a92830953cbd28210f65dd867e233
 
+  autofish:
+    title: "AutoFish (fish on a laboratory conveyor belt, top view)"
+    kind: lab_conveyor_belt
+    licence: CC-BY-4.0
+    repo: vapaau/autofish        # Hugging Face dataset
+    paper: https://arxiv.org/abs/2501.03767
+    raw_dir: data/raw/autofish
+    # One of 25 picture groups (group_01, 439.9 MB, 60 pictures) plus annotations.json (12.6 MB) and
+    # metadata.csv (55 kB), fetched from the Hugging Face cache snapshot into data/raw/autofish.
+    # The camera calibration pictures (checkerboard, about 140 MB per group) were not fetched.
+    groups_fetched: [1]
+    split:
+      # Group key is the specimen (fish_id). One group holds 16 fish, so every partition is small.
+      min_instances_per_species: 30
+      min_train_per_species: 30
+
 # Split policy. Group key is the tray picture (all fish in one picture share it).
 split:
   seed: 0

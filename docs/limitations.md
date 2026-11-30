@@ -4,7 +4,7 @@ No experiment has been run, so these are limits of the design and the code, not 
 
 ## Data
 
-1. **One real capture setting.** The only real data are fish-market trays photographed from above. The research question on setting shift cannot be answered with real images. Perturbations are a synthetic substitute for setting shift and do not reproduce real changes in viewpoint, background or lighting.
+1. **Two real capture settings without a common species.** The data are fish-market trays photographed from above and one group of the AutoFish laboratory conveyor belt (16 fish, 4 species after the filter). The two settings share no species among the ten kept ones, so a classifier cannot be trained in one and tested in the other on the same classes. The research question on setting shift cannot be answered with real images. AutoFish also differs from the trays in species, region, background, resolution and light at once. Perturbations are a synthetic substitute for setting shift and do not reproduce real changes in viewpoint, background or lighting.
 2. **Two of five picture archives.** Only 1.08 GB of the 3.3 GB of pictures was used, because of a download budget. Species counts are lower than for the full record.
 3. **Length labels are estimates and there is no scale.** They come from a homography of the known tray size, not from a ruler. The pixel scale and the tray size in cm are not available, so absolute length error in cm cannot be computed on real tray pictures. Only the consistency of the implied scale within a picture can be reported (`src/size/tray.py`). Which of the four annotated measurements the label holds is UNVERIFIED.
 4. **No marker in real images.** Marker-based scale conversion is tested on synthetic renders only. The hypothesis on scale references (H5) can therefore be tested on renders only with the data at hand.
@@ -13,6 +13,8 @@ No experiment has been run, so these are limits of the design and the code, not 
 7. **Dependent samples.** Confidence intervals come from a bootstrap over fish crops. Crops from one tray picture are correlated, so the intervals are narrower than a tray-level bootstrap would give (protocol deviation 13). The validation partition is not used for any selection at present (deviation 12).
 8. **Leakage.** Splits group by tray picture. Fish from the same catch or the same tray conditions can appear in different trays and different partitions.
 9. **Label quality.** Species spellings were corrected for three variants. Names were not checked against a taxonomic database.
+
+10. **AutoFish group size.** The AutoFish split has 7, 3 and 4 fish in train, validation and test, and cod has two fish. Each fish gives 40 correlated instances, so the effective sample size is the number of fish. Its length definition is unverified and its pixel scale was not derived.
 
 ## Species identification
 

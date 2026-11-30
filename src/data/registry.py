@@ -20,7 +20,9 @@ import yaml
 from PIL import Image
 from torch.utils.data import Dataset
 
+from src.data import autofish as _autofish
 from src.data import deepfish_market as _deepfish
+from src.data.dirstore import DirImageStore
 from src.data.zipstore import ZipImageStore
 from src.data.splits import make_kshot_subsets, stratified_group_split
 
@@ -28,7 +30,7 @@ __all__ = ["get_dataset", "class_names", "make_kshot_subsets", "build_splits", "
 
 REPO = Path(__file__).resolve().parents[2]
 SPLITS = ("train", "val", "test")
-SUPPORTED = {"deepfish_market": _deepfish}
+SUPPORTED = {"deepfish_market": _deepfish, "autofish": _autofish}
 SPLIT_VERSION = 1
 
 
@@ -48,9 +50,15 @@ def _root(root: str | Path) -> Path:
     return REPO / p
 
 
-def default_split_config() -> dict:
+def _make_store(name: str, raw: Path):
+    """Picture store of a dataset: zip archives for the market trays, loose PNG files for AutoFish."""
+    return DirImageStore(raw) if name == "autofish" else ZipImageStore(raw)
+
+
+def default_split_config(name: str | None = None) -> dict:
     with open(REPO / "configs" / "data.yaml") as f:
-        s = yaml.safe_load(f)["split"]
+        cfg = yaml.safe_load(f)
+    s = {**cfg["split"], **cfg["datasets"].get(name, {}).get("split", {})}
     return {"seed": s["seed"], "fractions": s["fractions"],
             "min_instances_per_species": s["min_instances_per_species"],
             "min_train_per_species": s.get("min_train_per_species", 0),
@@ -141,7 +149,7 @@ def get_dataset(name: str, split: str, root: str | Path = "data", transform: Cal
     raw = root / "raw" / name
     records = [r for r in SUPPORTED[name].load_records(raw) if r["annotation_id"] in wanted]
     records = [{**r, "species": r["species"]} for r in records]
-    return FishDataset(records, info["classes"], ZipImageStore(raw), transform, crop, margin)
+    return FishDataset(records, info["classes"], _make_store(name, raw), transform, crop, margin)
 
 
 def build_splits(name: str, root: str | Path = "data", cfg: dict | None = None) -> dict:
@@ -152,11 +160,11 @@ def build_splits(name: str, root: str | Path = "data", cfg: dict | None = None) 
     """
     _check_name(name)
     root = _root(root)
-    cfg = {**default_split_config(), **(cfg or {})}
+    cfg = {**default_split_config(name), **(cfg or {})}
     raw = root / "raw" / name
-    present = ZipImageStore(raw).names()
+    present = _make_store(name, raw).names()
     if not present:
-        raise FileNotFoundError(f"no tray pictures under {raw}; run scripts/download_data.py fetch")
+        raise FileNotFoundError(f"no pictures under {raw}; run scripts/download_data.py fetch (market trays) or see docs/data_card.md (AutoFish)")
     records = [r for r in SUPPORTED[name].load_records(raw) if r["file_name"] in present
                and r["species"] not in set(cfg["exclude_species"])]
     counts: dict[str, int] = {}
@@ -170,7 +178,7 @@ def build_splits(name: str, root: str | Path = "data", cfg: dict | None = None) 
             raise ValueError("no instances left after filtering")
         index = {c: i for i, c in enumerate(classes)}
         labels = [index[r["species"]] for r in kept]
-        groups = [r["tray"] for r in kept]
+        groups = [r.get("split_group", r["tray"]) for r in kept]
         part = stratified_group_split(labels, groups, cfg["fractions"], cfg["seed"])
         train_n = {c: sum(1 for i in part["train"] if labels[i] == index[c]) for c in classes}
         short = [c for c in classes if train_n[c] < min_train]
@@ -189,7 +197,8 @@ def build_splits(name: str, root: str | Path = "data", cfg: dict | None = None) 
         "counts": {p: len(v) for p, v in ann_ids.items()},
         "per_class_counts": per_class, "dropped_species_below_min": dropped, "n_images_with_pictures": len(present),
         "config": {k: cfg[k] for k in ("seed", "fractions", "min_instances_per_species", "min_train_per_species", "exclude_species")},
-        "grouping": "tray picture (all fish of one tray share a partition)",
+        "grouping": ("specimen (all pictures of one fish share a partition)" if name == "autofish"
+                     else "tray picture (all fish of one tray share a partition)"),
         "annotation_ids": ann_ids, "trays": trays,
     }
     _split_path(name, root).parent.mkdir(parents=True, exist_ok=True)

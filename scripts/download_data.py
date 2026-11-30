@@ -163,6 +163,9 @@ def main(argv: list[str] | None = None) -> int:
     cfg = load_config()
     if a.cmd == "list":
         for k, v in cfg["datasets"].items():
+            if "files" not in v:  # fetched with a repository downloader, see docs/data_card.md
+                print(f"{k}: {v['title']} ({v['licence']}), not fetched by this script")
+                continue
             total = sum(f["bytes"] for f in v["files"]) / 1e6
             print(f"{k}: {v['title']} ({v['licence']}), {total:.0f} MB in {len(v['files'])} files")
         return 0
