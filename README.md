@@ -3,12 +3,60 @@
 [![tests](https://github.com/kasim672/fish-species-length/actions/workflows/tests.yml/badge.svg)](https://github.com/kasim672/fish-species-length/actions/workflows/tests.yml)
 [![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 [![python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/)
+[![status: pipeline and protocol, no experiments run](https://img.shields.io/badge/status-pipeline%20and%20protocol%2C%20no%20experiments%20run-orange.svg)](#1-research-questions-and-pre-registered-hypotheses)
 
-This repository measures how the image setting changes two tasks on fish catch photographs: identifying the species and estimating the length in centimetres. For species identification it compares frozen features from BioCLIP, DINOv2 ViT-S/14, an ImageNet ViT-S/16 and an ImageNet ResNet-50, with zero-shot BioCLIP prompts and with 1, 5, 10 and 25 labelled images per species, under eight graded image perturbations. For length it segments the fish (MobileSAM or a background model), takes the longest axis of the mask and converts pixels to centimetres with an ArUco marker. The repository also contains a protocol for collecting a catch-image dataset in which the setting is varied on purpose.
+This repository studies how the image setting changes species identification and length estimation on fish catch photographs. The data are 2,191 labelled fish from 294 market-tray pictures (10 species) and 560 labelled fish from one laboratory conveyor-belt group (4 species, split by specimen), which gives two real capture settings. The code, tests and a pre-registered protocol are in place. No experiment has been run, so no results are reported.
+
+## At a glance
+
+| Item | Value |
+| --- | --- |
+| Research question | How much do image settings degrade species identification and length estimation, and how many labelled images per species do frozen BioCLIP, DINOv2 and ImageNet features need? |
+| Data | DeepFish market trays (2,191 instances, 10 species, 294 pictures) and AutoFish `group_01` (560 instances, 4 species, 14 fish). The two sets share no species |
+| Methods | Frozen backbones (BioCLIP, DINOv2 ViT-S/14, ImageNet ViT-S/16, ResNet-50), zero-shot BioCLIP, k-shot classifiers, 8 perturbation families at 5 severities, MobileSAM or classical masks with ArUco scale for length |
+| Status | Pipeline, models and evaluation code implemented and tested (153 tests passed with data present). No experiments run |
+| Hardware used | NVIDIA RTX 4060 8 GB for the throughput benchmarks. Feature extraction fits in 8 GB at batch size 64 (peak 1,063 MB for BioCLIP, fp32) |
+
+![Instances per species in the market-tray split](figures/species_counts.png)
+
+*Instances per species in the DeepFish market-tray split (10 species, 2,191 instances).*
+
+## Contents
+
+1. [Research questions and hypotheses](#1-research-questions-and-pre-registered-hypotheses)
+2. [Motivation](#2-motivation)
+3. [What this repository provides](#3-what-this-repository-provides)
+4. [Data](#4-data)
+5. [Methods](#5-methods)
+6. [Planned experiments](#6-planned-experiments)
+7. [Validity and limitations](#7-validity-and-limitations)
+8. [Reproduce](#8-reproduce)
+9. [Repository structure](#9-repository-structure)
+10. [References and licences](#10-references-and-licences)
+11. [Citation and licence](#11-citation-and-licence)
+
+## Quick start
+
+```bash
+git clone https://github.com/kasim672/fish-species-length.git
+cd fish-species-length
+python3.11 -m venv .venv && source .venv/bin/activate
+pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128   # pick the CUDA index that matches your driver
+pip install -r requirements.txt
+python scripts/download_data.py fetch deepfish_market        # about 1.2 GB
+python scripts/download_data.py fetch-vendor                 # MobileSAM, about 41 MB
+python -m src.data.registry build deepfish_market
+python -m pytest -q -p no:cacheprovider                      # data-dependent tests skip without data
+python -m src.train.extract_features --backbone bioclip --split train   # first experiment step (E1)
+```
+
+On Windows, run the same commands in PowerShell with `.venv\Scripts\python` in place of `python`. The full experiment list is in [section 8](#8-reproduce).
 
 **Status: data pipeline, models and evaluation code are implemented and tested. Experiments have not been run yet, so no results are reported.**
 
 ## 1. Research questions and pre-registered hypotheses
+
+This repository measures how the image setting changes two tasks on fish catch photographs: identifying the species and estimating the length in centimetres. For species identification it compares frozen features from BioCLIP, DINOv2 ViT-S/14, an ImageNet ViT-S/16 and an ImageNet ResNet-50, with zero-shot BioCLIP prompts and with 1, 5, 10 and 25 labelled images per species, under eight graded image perturbations. For length it segments the fish (MobileSAM or a background model), takes the longest axis of the mask and converts pixels to centimetres with an ArUco marker. The repository also contains a protocol for collecting a catch-image dataset in which the setting is varied on purpose.
 
 1. How much do image settings (capture context, lighting, viewpoint, background, blur, occlusion, scale reference) degrade species identification and length estimation?
 2. How many labelled images per species are needed to reach a given accuracy with frozen BioCLIP features, compared with DINOv2 and ImageNet features?
