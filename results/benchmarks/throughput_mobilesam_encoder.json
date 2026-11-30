@@ -1,0 +1,17 @@
+{
+  "model": "MobileSAM ViT-Tiny image encoder",
+  "input": [
+    1,
+    3,
+    1024,
+    1024
+  ],
+  "timed_steps": 20,
+  "precision": "fp32",
+  "ms_per_image": 33.494111750042066,
+  "images_per_s": 29.855994016582454,
+  "peak_vram_mb": 274.849609375,
+  "parameters": 6065532,
+  "device": "NVIDIA GeForce RTX 4060",
+  "data": "random tensors"
+}

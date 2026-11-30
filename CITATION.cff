@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Fish catch species identification and length estimation under changing image settings"
+type: software
+authors:
+  - family-names: Ghanchi
+    given-names: Kasim
+repository-code: "https://github.com/kasim672/fish-catch-species-length-estimation"
+license: MIT
+date-released: "2026-11-30"
+version: "0.1.0"
+abstract: "Code and a pre-registered protocol for measuring how image settings affect frozen-feature species identification and mask-based length estimation on fish catch images. No experimental results are included."
+keywords:
+  - fish
+  - species identification
+  - length estimation
+  - few-shot learning
+  - robustness

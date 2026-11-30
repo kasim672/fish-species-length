@@ -1,0 +1,82 @@
+[
+  {
+    "backbone": "bioclip",
+    "batch_size": 64,
+    "batches": 30,
+    "amp_fp16": false,
+    "images_per_s": 176.9952072515958,
+    "feature_dim": 512,
+    "peak_vram_mb": 1062.90625,
+    "device": "NVIDIA GeForce RTX 4060"
+  },
+  {
+    "backbone": "bioclip",
+    "batch_size": 64,
+    "batches": 30,
+    "amp_fp16": true,
+    "images_per_s": 490.7734830572002,
+    "feature_dim": 512,
+    "peak_vram_mb": 840.78125,
+    "device": "NVIDIA GeForce RTX 4060"
+  },
+  {
+    "backbone": "dinov2_s",
+    "batch_size": 64,
+    "batches": 30,
+    "amp_fp16": false,
+    "images_per_s": 404.4440950796622,
+    "feature_dim": 384,
+    "peak_vram_mb": 418.44482421875,
+    "device": "NVIDIA GeForce RTX 4060"
+  },
+  {
+    "backbone": "dinov2_s",
+    "batch_size": 64,
+    "batches": 30,
+    "amp_fp16": true,
+    "images_per_s": 898.0277665732631,
+    "feature_dim": 384,
+    "peak_vram_mb": 322.06982421875,
+    "device": "NVIDIA GeForce RTX 4060"
+  },
+  {
+    "backbone": "vit_s16",
+    "batch_size": 64,
+    "batches": 30,
+    "amp_fp16": false,
+    "images_per_s": 551.2501269759273,
+    "feature_dim": 384,
+    "peak_vram_mb": 351.27294921875,
+    "device": "NVIDIA GeForce RTX 4060"
+  },
+  {
+    "backbone": "vit_s16",
+    "batch_size": 64,
+    "batches": 30,
+    "amp_fp16": true,
+    "images_per_s": 1245.7202235512302,
+    "feature_dim": 384,
+    "peak_vram_mb": 277.14794921875,
+    "device": "NVIDIA GeForce RTX 4060"
+  },
+  {
+    "backbone": "resnet50",
+    "batch_size": 64,
+    "batches": 30,
+    "amp_fp16": false,
+    "images_per_s": 487.7277591947154,
+    "feature_dim": 2048,
+    "peak_vram_mb": 772.78662109375,
+    "device": "NVIDIA GeForce RTX 4060"
+  },
+  {
+    "backbone": "resnet50",
+    "batch_size": 64,
+    "batches": 30,
+    "amp_fp16": true,
+    "images_per_s": 842.2029402296145,
+    "feature_dim": 2048,
+    "peak_vram_mb": 454.28662109375,
+    "device": "NVIDIA GeForce RTX 4060"
+  }
+]
