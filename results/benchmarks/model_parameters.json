@@ -1,0 +1,42 @@
+[
+  {
+    "name": "bioclip",
+    "checkpoint": "hf-hub:imageomics/bioclip",
+    "total_parameters": 149620737,
+    "image_encoder_parameters": 86192640,
+    "feature_dim": 512,
+    "input_size": 224
+  },
+  {
+    "name": "dinov2_s",
+    "checkpoint": "vit_small_patch14_dinov2.lvd142m",
+    "total_parameters": 21628800,
+    "image_encoder_parameters": 21628800,
+    "feature_dim": 384,
+    "input_size": 224
+  },
+  {
+    "name": "vit_s16",
+    "checkpoint": "vit_small_patch16_224.augreg_in21k_ft_in1k",
+    "total_parameters": 21665664,
+    "image_encoder_parameters": 21665664,
+    "feature_dim": 384,
+    "input_size": 224
+  },
+  {
+    "name": "resnet50",
+    "checkpoint": "resnet50.a1_in1k",
+    "total_parameters": 23508032,
+    "image_encoder_parameters": 23508032,
+    "feature_dim": 2048,
+    "input_size": 224
+  },
+  {
+    "name": "mobile_sam",
+    "checkpoint": "mobile_sam.pt (vit_t)",
+    "total_parameters": 10130092,
+    "image_encoder_parameters": 6065532,
+    "feature_dim": null,
+    "input_size": 1024
+  }
+]

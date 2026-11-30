@@ -1,0 +1,69 @@
+{
+ "coco_images": 1320,
+ "coco_annotations": 7339,
+ "coco_categories": 64,
+ "placeholder_annotations_dropped(Tray*, 'Species NN')": 17,
+ "instances_all_archives_in_record": 7322,
+ "homography_csv_rows": 5712,
+ "instances_with_length_label_all": 3999,
+ "pictures_in_downloaded_archives": 435,
+ "pictures_with_species_instances": 382,
+ "instances_in_downloaded_pictures": 2579,
+ "species_in_downloaded_pictures": 43,
+ "instances_sepia_officinalis_excluded": 84,
+ "instances_with_length_label_downloaded": 1156,
+ "classes_kept": 10,
+ "instances_kept": 2191,
+ "trays_kept": 294,
+ "instances_with_length_label_kept": 1104,
+ "species_dropped": 32,
+ "instances_dropped_species": 304,
+ "per_split_instances": {
+  "train": 1298,
+  "val": 444,
+  "test": 449
+ },
+ "per_split_trays": {
+  "train": 181,
+  "val": 56,
+  "test": 57
+ },
+ "per_split_with_length": {
+  "train": 657,
+  "val": 236,
+  "test": 211
+ },
+ "capture_months": {
+  "2021-04": 1801,
+  "2021-06": 450,
+  "2021-07": 250,
+  "2021-08": 30,
+  "2021-09": 48
+ },
+ "image_size_px": [
+  [
+   2448,
+   3264
+  ],
+  [
+   2736,
+   3648
+  ],
+  [
+   3024,
+   4032
+  ],
+  [
+   3264,
+   2448
+  ],
+  [
+   3648,
+   2736
+  ],
+  [
+   4032,
+   3024
+  ]
+ ]
+}

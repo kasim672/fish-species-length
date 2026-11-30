@@ -1,0 +1,74 @@
+# Taxonomy of the classes in data/splits/deepfish_market_split.json, used to build zero-shot text prompts.
+# Orders, families and English names: WoRMS REST API (marinespecies.org), retrieved 2026-11-30. All ten names have status 'accepted'.
+# The English name is one of the vernacular names WoRMS lists for the species. WoRMS AphiaIDs are given as comments.
+
+"Diplodus annularis":  # AphiaID 127049
+  class: Actinopterygii
+  order: Spariformes
+  family: Sparidae
+  genus: Diplodus
+  species: annularis
+  common: "annular sea bream"
+"Diplodus sargus":  # AphiaID 127053
+  class: Actinopterygii
+  order: Spariformes
+  family: Sparidae
+  genus: Diplodus
+  species: sargus
+  common: "white seabream"
+"Mullus surmuletus":  # AphiaID 126986
+  class: Actinopterygii
+  order: Mulliformes
+  family: Mullidae
+  genus: Mullus
+  species: surmuletus
+  common: "striped red mullet"
+"Pagellus acarne":  # AphiaID 127057
+  class: Actinopterygii
+  order: Spariformes
+  family: Sparidae
+  genus: Pagellus
+  species: acarne
+  common: "axillary seabream"
+"Pagellus erythrinus":  # AphiaID 127060
+  class: Actinopterygii
+  order: Spariformes
+  family: Sparidae
+  genus: Pagellus
+  species: erythrinus
+  common: "pandora"
+"Pagrus pagrus":  # AphiaID 127063
+  class: Actinopterygii
+  order: Spariformes
+  family: Sparidae
+  genus: Pagrus
+  species: pagrus
+  common: "red porgy"
+"Scorpaena porcus":  # AphiaID 127247
+  class: Actinopterygii
+  order: Perciformes
+  family: Scorpaenidae
+  genus: Scorpaena
+  species: porcus
+  common: "black scorpionfish"
+"Serranus scriba":  # AphiaID 127043
+  class: Actinopterygii
+  order: Perciformes
+  family: Serranidae
+  genus: Serranus
+  species: scriba
+  common: "painted comber"
+"Spicara maena":  # AphiaID 126828
+  class: Actinopterygii
+  order: Spariformes
+  family: Sparidae
+  genus: Spicara
+  species: maena
+  common: "picarel"
+"Symphodus tinca":  # AphiaID 273575
+  class: Actinopterygii
+  order: Labriformes
+  family: Labridae
+  genus: Symphodus
+  species: tinca
+  common: "East Atlantic peacock wrasse"

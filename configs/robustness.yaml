@@ -1,0 +1,38 @@
+# Perturbation parameters for src.robustness.apply_perturbation.
+# Each list has 5 entries, one per severity level 1..5. All randomness comes from the seed argument.
+severities: [1, 2, 3, 4, 5]
+
+illumination:
+  # Multiplicative gain applied to linear-ish pixel values; the sign (darker or brighter) is drawn from the seed.
+  # Gain below 1 darkens, above 1 brightens. Value is the gain magnitude as a factor: gain = f or 1/f.
+  factor: [1.2, 1.5, 2.0, 2.8, 4.0]
+  # Local shading: strength of a linear left-to-right illumination gradient (0 = none).
+  gradient: [0.0, 0.1, 0.2, 0.3, 0.45]
+
+colour_cast:
+  # Per-channel gain offset: one channel is scaled by (1 + shift), another by (1 - shift); channels drawn from the seed.
+  shift: [0.05, 0.10, 0.18, 0.28, 0.40]
+
+gaussian_blur:
+  sigma_px: [0.8, 1.5, 2.5, 4.0, 6.0]   # standard deviation in pixels for a 128 px wide reference image; scaled by width/128
+
+motion_blur:
+  kernel_px: [3, 7, 11, 17, 25]         # line kernel length in pixels for a 128 px wide reference image; scaled by width/128
+  # Kernel direction is drawn uniformly from [0, 180) degrees using the seed.
+
+jpeg:
+  quality: [80, 50, 30, 15, 5]          # PIL JPEG quality factor
+
+rotation:
+  angle_deg: [5, 15, 30, 60, 90]        # magnitude; sign drawn from the seed. Canvas size is unchanged, corners are filled with the image mean colour.
+
+background_replacement:
+  # Requires a foreground mask. Background is a procedural texture unless a replacement image is passed.
+  # noise_amp: amplitude of multi-scale value noise (0..1); contrast: colour distance between the base colour and the original background mean (0..1).
+  noise_amp: [0.1, 0.25, 0.45, 0.65, 0.9]
+  contrast: [0.1, 0.25, 0.4, 0.6, 0.8]
+
+occlusion:
+  # Fraction of the image area covered by one rectangle (aspect ratio drawn in [0.5, 2] from the seed).
+  # With a mask, the rectangle centre is sampled inside the mask bounding box; otherwise anywhere in the image.
+  area_fraction: [0.03, 0.08, 0.15, 0.25, 0.40]

@@ -1,0 +1,12 @@
+{
+  "n": 200,
+  "split": "train",
+  "seed": 0,
+  "read_crop_s_total": 20.334,
+  "read_crop_ms_per_instance": 101.67,
+  "resize_normalise_ms_per_instance": 6.6,
+  "total_ms_per_instance": 108.27,
+  "workers": 1,
+  "python": "3.11.8",
+  "note": "single process; archive pages may be in the OS page cache; no GPU"
+}

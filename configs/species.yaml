@@ -1,0 +1,35 @@
+# Species identification experiments. Run order: extract_features -> fit_kshot / zero_shot.
+backbones: [bioclip, dinov2_s, vit_s16, resnet50]
+resize_mode: pad          # pad | native (see src/species/backbones.py)
+batch_size: 64
+num_workers: 2
+amp: false                # fp16 autocast for feature extraction; keep false for reference features
+features_dir: data/features
+results_dir: results/species
+
+dataset: deepfish_market  # name passed to src.data.registry.get_dataset
+train_split: train
+test_split: test
+
+kshot:
+  ks: [1, 5, 10, 25]      # plus all training images
+  seeds: [0, 1, 2]
+  classifiers: [ncm, logreg, knn]
+  clf_kwargs:
+    logreg: {C: 1.0}
+    knn: {k: 5}
+  n_boot: 1000
+
+cross_setting:
+  classifier: logreg
+  k: null                 # null: use all training images of the setting
+  seed: 0
+
+perturbation:
+  names: [illumination, colour_cast, gaussian_blur, motion_blur, jpeg, rotation, occlusion]
+  severities: [1, 2, 3, 4, 5]
+  seed: 0
+  # background_replacement needs a foreground mask (meta['mask_path']); run it only where masks exist.
+
+# Optional taxonomy for zero-shot prompts: {class name: {order, family, genus, species, common}}.
+taxa_file: configs/species_taxa.yaml

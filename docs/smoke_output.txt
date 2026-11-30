@@ -1,0 +1,22 @@
+21 perturbed images produced (8 perturbations; background_replacement skipped, no mask)
+  [perturbation suite, 1 crop] 0.7 s
+bioclip: shape (8, 512), finite True
+  [features bioclip] 4.7 s
+dinov2_s: shape (8, 384), finite True
+  [features dinov2_s] 0.3 s
+vit_s16: shape (8, 384), finite True
+  [features vit_s16] 0.3 s
+resnet50: shape (8, 2048), finite True
+  [features resnet50] 0.4 s
+ncm: fitted on 8 crops, 6 classes present, 8 predictions
+logreg: fitted on 8 crops, 6 classes present, 8 predictions
+knn: fitted on 8 crops, 6 classes present, 8 predictions
+  [k-shot fit on 8 crops] 1.0 s
+  [zero-shot bioclip, 8 crops] 3.6 s
+zero-shot: text matrix (10, 512), 8 predictions, labels in range True
+11_06_21-B1.jpg: 1 labelled fish, 1 measured
+11_06_21-B8.jpg: 3 labelled fish, 3 measured
+11_06_21-B9.jpg: 3 labelled fish, 3 measured
+  [length pipeline, 3 tray pictures] 1.8 s
+total 19.8 s on cuda
+done
