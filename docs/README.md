@@ -2,7 +2,7 @@
 
 | File | Content |
 | --- | --- |
-| [data_card.md](data_card.md) | Dataset, files, counts, label handling, meaning of the length label, candidate datasets, deferred downloads |
+| [data_card.md](data_card.md) | Datasets (market trays and AutoFish), files, counts, label handling, meaning of the length labels, species overlap, candidate datasets, deferred downloads |
 | [model_card.md](model_card.md) | Backbones and segmenters, parameters, throughput, input cost, checkpoint revisions, citations |
 | [methodology.md](methodology.md) | Splits, classifiers, perturbations, metrics and the three length-evaluation modes |
 | [experimental_protocol.md](experimental_protocol.md) | Pre-registered hypotheses and design, with the deviation log |

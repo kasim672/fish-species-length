@@ -29,7 +29,7 @@ Catch monitoring needs the species and the length of each fish, and cameras can 
 
 ## 3. What this repository provides
 
-- `src/data`: DeepFish market-tray parser, tray-grouped stratified splits, nested k-shot subsets, dataset registry.
+- `src/data`: DeepFish market-tray parser, AutoFish conveyor-belt parser, splits grouped by tray picture or by specimen, nested k-shot subsets, dataset registry.
 - `src/species`: four frozen backbones with their exact preprocessing, zero-shot BioCLIP, nearest-class-mean, logistic-regression and k-NN classifiers, cross-setting and perturbation evaluation.
 - `src/robustness`: eight deterministic perturbation families at five severities.
 - `src/size`: ArUco scale detection, MobileSAM wrapper, classical segmenter, mask-to-length estimators, synthetic renderer with known length, and the length evaluation (`src/size/evaluate.py`, command line `scripts/evaluate_length.py`) with three modes: synthetic renders, tray pictures without scale, and field pictures with a marker.
@@ -50,6 +50,21 @@ Catch monitoring needs the species and the length of each fish, and cameras can 
 | Capture settings | One (market tray, top view) |
 
 Counts are read from `data/splits/deepfish_market_split.json`, which is built by `python -m src.data.registry build deepfish_market`. Details, the length-label definition and the survey of other candidate datasets are in [docs/data_card.md](docs/data_card.md).
+
+A second capture setting, AutoFish (`lab_conveyor_belt`), is registered as `autofish`:
+
+| Item | Value |
+| --- | --- |
+| Source | AutoFish, Hugging Face `vapaau/autofish`; Bengtson et al., arXiv:2501.03767 (2025) |
+| Licence | CC BY 4.0 |
+| Setting | Dead fish on a white laboratory conveyor belt, camera 1.5 m above, 2464 x 2056 px |
+| Downloaded | One of 25 groups (`group_01`, 60 pictures, 16 fish, 640 instances) plus annotations and metadata, 452.5 MB |
+| Species kept in the split | 4 (Gadus morhua, Melanogrammus aeglefinus, Merlangius merlangus, Merluccius merluccius), 560 instances, 14 fish; split by fish (train 7, validation 3, test 4 fish) |
+| Length labels | Manual measurement in cm, rounded to 5 mm; definition (total, fork or standard) not stated in the text read, UNVERIFIED |
+| Scale | No pixel scale in the annotations; checkerboard calibration pictures exist and were not downloaded |
+| Overlap with the ten market-tray species | None. Hake (12 market-tray instances) is below the 30-instance filter |
+
+Build the split with `python -m src.data.registry build autofish`. The data card has the verified counts and the differences from the dataset card (18,158 annotations against 18,160, seven categories against six).
 
 ![Instances per species in the split](figures/species_counts.png)
 
@@ -109,14 +124,16 @@ CPU input cost was measured once (`scripts/measure_input_cost.py`, `results/benc
 | E2 Zero-shot | H1 baseline without labels | BioCLIP, 449 test crops, 5 templates | GPU 449 / 177.0 = 2.5 s. Input 449 x 0.1083 s = 49 s. Plus text encoding |
 | E3 k-shot | H1, H2 | k in {1, 5, 10, 25} and all, 3 seeds, 3 classifiers, 4 backbones | CPU only; features cached |
 | E4 Perturbation | H4 | 7 families x 5 severities x 449 test crops x 4 backbones | GPU 7 x 5 x 449 x 0.01199 s = 188 s. Input with one run per backbone, family and severity: 140 x 449 x 0.1083 s = 6,806 s = 113 min, plus perturbation time (not measured) and 140 model loads. Decoding each crop once per process would cut the input part to 449 x 0.1083 s = 49 s per backbone and is not implemented |
-| E5 Cross-setting | H3 | Requires a second capture setting | Not runnable with the current data |
+| E5 Cross-setting | H3 | Requires one species set in two capture settings | Not runnable. AutoFish adds a second setting but shares no species with the ten kept market-tray species (see `docs/data_card.md`), so a classifier cannot be trained in one setting and tested in the other on the same classes |
+| E5b AutoFish within-setting | H1, H2 on a second dataset | `autofish` registered; same extraction and classifier code with `dataset: autofish` in a copy of `configs/species.yaml` | Not run. Input cost of PNG crops was not added to `results/benchmarks/` |
 | E6 Length on synthetic renders | H5 | `python scripts/evaluate_length.py synthetic --n 50`, classical and MobileSAM (`--segmenter mobile_sam`) | CPU; MobileSAM encoder 33.5 ms per render on the GPU |
 | E6b Mask length on tray pictures | Scale-free consistency of mask length and length label | `python scripts/evaluate_length.py tray --split test --device cuda`: MobileSAM with annotated boxes, leave-one-fish-out scale per picture, Spearman correlation | At most 294 pictures x (33.5 ms encoder + about 0.1 s decoding, from the measured 101.7 ms per instance) = 39 s. Mask decoder time not measured |
 | E7 Throughput and VRAM | Cost | One measurement per model, 30 batches | Done, see `results/benchmarks/` |
 
 ## 7. Validity and limitations
 
-- One real capture setting, so H3 and the cross-setting code path cannot be tested on real images.
+- Two real capture settings (market tray and laboratory conveyor belt) with no common species, so H3 and the cross-setting code path cannot be tested on real images. AutoFish in this repository is one group of 16 fish, so its splits have three to seven fish per partition and its instances (40 per fish) are strongly correlated.
+- AutoFish lengths are manual measurements in cm, but the length definition is unverified and the pixel scale was not derived (calibration pictures not downloaded), so length error in cm by segmentation is not computed for it.
 - Length labels are homography estimates, the tray pictures have no pixel scale and no ArUco marker. Length error in cm is computable on synthetic renders only; on tray pictures only the consistency of the implied scale is reported. Synthetic renders are easy cases and do not predict accuracy on real images.
 - Ten species from a Mediterranean market. Two of five picture archives were used.
 - Splits group by tray picture; fish from one catch can still appear in different partitions.
@@ -142,9 +159,17 @@ python scripts/download_data.py fetch deepfish_market
 python scripts/download_data.py verify deepfish_market
 python scripts/download_data.py fetch-vendor            # MobileSAM source and weights, about 41 MB
 python -m src.data.registry build deepfish_market
+
+# optional second setting, one group of AutoFish (452.5 MB), then link it as data/raw/autofish
+python - <<'EOF'
+from huggingface_hub import snapshot_download
+print(snapshot_download('vapaau/autofish', repo_type='dataset', allow_patterns=['group_01/*', 'annotations.json', 'metadata.csv']))
+EOF
+ln -sfn <printed snapshot path> data/raw/autofish
+python -m src.data.registry build autofish
 ```
 
-Tests (no data, weights or GPU needed; data-dependent tests skip with a reason). Result on the development machine with data present: 144 passed (`docs/test_output.txt`). The earlier run without data, 115 passed and 3 skipped, predates the download and length-evaluation tests and was not repeated:
+Tests (no data, weights or GPU needed; data-dependent tests skip with a reason). Result on the development machine with data present: 153 passed (`docs/test_output.txt`). The earlier run without data, 115 passed and 3 skipped, predates the download and length-evaluation tests and was not repeated:
 
 ```bash
 python -m pytest -q
