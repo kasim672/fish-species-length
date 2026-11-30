@@ -1,6 +1,6 @@
 # Fish catch species identification and length estimation under changing image settings
 
-[![tests](https://github.com/kasim672/fish-catch-species-length-estimation/actions/workflows/tests.yml/badge.svg)](https://github.com/kasim672/fish-catch-species-length-estimation/actions/workflows/tests.yml)
+[![tests](https://github.com/kasim672/fish-species-length/actions/workflows/tests.yml/badge.svg)](https://github.com/kasim672/fish-species-length/actions/workflows/tests.yml)
 [![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 [![python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/)
 
