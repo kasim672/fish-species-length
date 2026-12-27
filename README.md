@@ -171,7 +171,7 @@ CPU input cost was measured once (`scripts/measure_input_cost.py`, `results/benc
 | E1 Feature extraction | Input to all species experiments | 4 backbones, train and test crops, fp32 | GPU 1,747 x 0.01199 s = 21 s. Input 4 runs x 1,747 x 0.1083 s = 757 s. Total about 13 min |
 | E2 Zero-shot | H1 baseline without labels | BioCLIP, 449 test crops, 5 templates | GPU 449 / 177.0 = 2.5 s. Input 449 x 0.1083 s = 49 s. Plus text encoding |
 | E3 k-shot | H1, H2 | k in {1, 5, 10, 25} and all, 3 seeds, 3 classifiers, 4 backbones | CPU only; features cached |
-| E4 Perturbation | H4 | 7 families x 5 severities x 449 test crops x 4 backbones | GPU 7 x 5 x 449 x 0.01199 s = 188 s. Input with one run per backbone, family and severity: 140 x 449 x 0.1083 s = 6,806 s = 113 min, plus perturbation time (not measured) and 140 model loads. Decoding each crop once per process would cut the input part to 449 x 0.1083 s = 49 s per backbone and is not implemented |
+| E4 Perturbation | H4 | 7 families x 5 severities x 449 test crops x 4 backbones | GPU 7 x 5 x 449 x 0.01199 s = 188 s. Input with one run per backbone, family and severity: 140 x 449 x 0.1083 s = 6,806 s = 113 min, plus perturbation time (not measured) and 140 model loads. The crop cache and the single-process loop (`--perturb-all`, deviation log entries 23 to 25) decode each crop once, which cuts the input part to 449 x 0.1083 s = 49 s per backbone. This is a design estimate, not a measurement |
 | E5 Cross-setting | H3 | Requires one species set in two capture settings | Not runnable. AutoFish adds a second setting but shares no species with the ten kept market-tray species (see `docs/data_card.md`), so a classifier cannot be trained in one setting and tested in the other on the same classes |
 | E5b AutoFish within-setting | H1, H2 on a second dataset | `autofish` registered; same extraction and classifier code with `dataset: autofish` in a copy of `configs/species.yaml` | Not run. Input cost of PNG crops was not added to `results/benchmarks/` |
 | E6 Length on synthetic renders | H5 | `python scripts/evaluate_length.py synthetic --n 50`, classical and MobileSAM (`--segmenter mobile_sam`) | CPU; MobileSAM encoder 33.5 ms per render on the GPU |
@@ -226,10 +226,13 @@ python -m pytest -q
 Experiments:
 
 ```bash
-# E1: features, one run per backbone and split
-for b in bioclip dinov2_s vit_s16 resnet50; do for s in train test; do python -m src.train.extract_features --backbone $b --split $s; done; done
-# E4: perturbed test features, one run per backbone, family and severity
-python -m src.train.extract_features --backbone bioclip --split test --perturb gaussian_blur 3
+# decode-once crop cache (optional, used automatically when complete)
+python -m src.data.crop_cache build deepfish_market --splits train test
+# E1: features, one process per backbone
+for b in bioclip dinov2_s vit_s16 resnet50; do python -m src.train.extract_features --backbone $b --split train test; done
+# E4: perturbed test features, all families and severities in one process per backbone
+python -m src.train.extract_features --backbone bioclip --split test --perturb-all
+# a single run: --perturb gaussian_blur 3. Complete outputs are skipped; --overwrite forces a recomputation
 # E2
 python -m src.train.zero_shot --config configs/species.yaml
 # E3, and scoring of any perturbed features present (E5 is skipped: one capture setting)
@@ -246,6 +249,12 @@ python scripts/render_synthetic_fish.py --out data/synthetic_fish --n 50
 python scripts/measure_input_cost.py --n 200 --out results/benchmarks/input_cost.json
 # E7
 python -m src.train.throughput
+```
+
+All steps in protocol order, restartable (a step with complete outputs is skipped; `SMOKE=1` runs 8 instances per split into a temporary folder):
+
+```bash
+bash scripts/run_all_experiments.sh
 ```
 
 More detail, exact versions and run times of the checks: [docs/reproducibility.md](docs/reproducibility.md).

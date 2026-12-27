@@ -13,13 +13,13 @@ from typing import Callable, Dict, Iterable, List, Optional, Sequence
 
 import numpy as np
 
-from src.common.metrics import accuracy_drop, macro_f1, summarize_with_ci, top1_accuracy
+from src.common.metrics import accuracy_drop, confusion_matrix, macro_f1, per_class_recall, summarize_with_ci, top1_accuracy
 from src.species.classifiers import make_classifier, sample_kshot_indices
 
 
 def _row(y_true, y_pred, num_classes: int, n_boot: int, seed: int) -> Dict:
     r = summarize_with_ci(y_true, y_pred, num_classes, n_boot=n_boot, seed=seed)
-    return {k: r[k] for k in ("top1", "top1_ci95", "macro_f1", "macro_f1_ci95", "n")}
+    return {k: r[k] for k in ("top1", "top1_ci95", "macro_f1", "macro_f1_ci95", "n", "per_class_recall", "confusion_matrix")}
 
 
 def run_kshot(Xtr, ytr, Xte, yte, num_classes: int, classifiers: Sequence[str] = ("ncm", "logreg", "knn"),
@@ -82,7 +82,9 @@ def perturbation_drops(clf, clean_X, clean_y, perturbed: Dict[tuple, np.ndarray]
         pred = clf.predict(Xp)
         acc = top1_accuracy(clean_y, pred)
         rows.append({"perturbation": name, "severity": int(sev), "top1": acc, "clean_top1": clean_acc,
-                     "top1_drop": accuracy_drop(clean_acc, acc), "macro_f1": macro_f1(clean_y, pred, num_classes)})
+                     "top1_drop": accuracy_drop(clean_acc, acc), "macro_f1": macro_f1(clean_y, pred, num_classes),
+                     "per_class_recall": per_class_recall(clean_y, pred, num_classes).tolist(),
+                     "confusion_matrix": confusion_matrix(clean_y, pred, num_classes).tolist()})
     return rows
 
 

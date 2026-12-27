@@ -144,6 +144,7 @@ def evaluate_synthetic(n: int = 50, seed0: int = 0, segmenter: str = "classical"
     elif segmenter != "classical":
         raise ValueError(f"unknown segmenter {segmenter!r}")
     full_pred, full_true, mask_pred, mask_true, scale_pred, scale_true = [], [], [], [], [], []
+    mask_px = []
     failures = {"no_marker": 0, "other": 0}
     for i in range(seed0, seed0 + n):
         r = render_fish(i)
@@ -160,11 +161,17 @@ def evaluate_synthetic(n: int = 50, seed0: int = 0, segmenter: str = "classical"
             out = estimate_length(r["image"], box=box, segmenter=seg)
             full_pred.append(out["length_cm"]); full_true.append(r["length_cm"])
             mask_pred.append(mask_length_px(out["mask"]) / r["px_per_cm"]); mask_true.append(r["length_cm"])
+            mask_px.append(mask_length_px(out["mask"]))
         except (ValueError, RuntimeError):
             failures["other"] += 1
     return {"mode": "synthetic", "segmenter": segmenter, "n_requested": n, "seed0": seed0, "failures": failures,
             "failure_rate": (failures["no_marker"] + failures["other"]) / n,
             "full_pipeline": length_errors(full_pred, full_true),
+            # H5 comparison arm without a scale reference: one fixed scale for every render (the median true scale
+            # over the evaluated renders, i.e. the best single value; this favours the no-reference arm).
+            "no_reference_fixed_scale": (length_errors([m / float(np.median(scale_true)) for m in mask_px], mask_true)
+                                         if mask_px else None),
+            "no_reference_scale_px_per_cm": float(np.median(scale_true)) if scale_true else None,
             "mask_step_true_scale": length_errors(mask_pred, mask_true),
             "scale_step_px_per_cm": {k.replace("_cm", "_px_per_cm"): v for k, v in length_errors(scale_pred, scale_true).items()},
             "what_this_measures": "Renders with a plain background, a flat marker in the fish plane and known length. "

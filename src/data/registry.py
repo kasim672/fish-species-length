@@ -22,6 +22,7 @@ from torch.utils.data import Dataset
 
 from src.data import autofish as _autofish
 from src.data import deepfish_market as _deepfish
+from src.data.crop_cache import CropCache, cache_dir, crop_box
 from src.data.dirstore import DirImageStore
 from src.data.zipstore import ZipImageStore
 from src.data.splits import make_kshot_subsets, stratified_group_split
@@ -89,12 +90,22 @@ def class_names(name: str, root: str | Path = "data") -> list[str]:
     return list(_load_split(name, _root(root))["classes"])
 
 
+def split_size(name: str, split: str, root: str | Path = "data") -> int:
+    """Number of instances in a split, read from the split file."""
+    _check_name(name)
+    return len(_load_split(name, _root(root))["annotation_ids"][split])
+
+
 class FishDataset(Dataset):
     """Items are ``(PIL.Image, label:int, meta:dict)``. By default the image is the fish bounding box
     (plus ``margin``) cropped from the tray picture."""
 
     def __init__(self, records: list[dict], classes: list[str], store: ZipImageStore,
-                 transform: Callable | None = None, crop: bool = True, margin: float = 0.05):
+                 transform: Callable | None = None, crop: bool = True, margin: float = 0.05,
+                 crop_cache: CropCache | None = None):
+        if crop_cache is not None and not crop:
+            raise ValueError("the crop cache holds cropped images; use crop=True")
+        self.crop_cache = crop_cache
         self.records = records
         self.classes = classes
         self.store = store
@@ -119,13 +130,11 @@ class FishDataset(Dataset):
         return meta
 
     def _open(self, r: dict) -> Image.Image:
+        if self.crop_cache is not None:
+            return self.crop_cache.get(r["annotation_id"])
         img = self.store.open(r["file_name"])
         if self.crop:
-            x, y, w, h = r["bbox"]
-            mx, my = w * self.margin, h * self.margin
-            box = (max(0, int(x - mx)), max(0, int(y - my)),
-                   min(img.width, int(x + w + mx)), min(img.height, int(y + h + my)))
-            img = img.crop(box)
+            img = img.crop(crop_box(img.width, img.height, r["bbox"], self.margin))
         return img
 
     def __getitem__(self, i: int):
@@ -137,8 +146,12 @@ class FishDataset(Dataset):
 
 
 def get_dataset(name: str, split: str, root: str | Path = "data", transform: Callable | None = None,
-                crop: bool = True, margin: float = 0.05) -> FishDataset:
-    """``split`` is 'train', 'val', 'test' or 'all' (the union of the three)."""
+                crop: bool = True, margin: float = 0.05, crop_cache: bool | str | Path | None = None) -> FishDataset:
+    """``split`` is 'train', 'val', 'test' or 'all' (the union of the three).
+
+    ``crop_cache``: None reads and crops the tray picture on every access. True uses the cache under
+    ``<root>/cache/crops`` (built with ``python -m src.data.crop_cache build``); a path uses that cache folder.
+    """
     _check_name(name)
     if split not in (*SPLITS, "all"):
         raise KeyError(f"unknown split {split!r}; use one of {(*SPLITS, 'all')}")
@@ -149,7 +162,12 @@ def get_dataset(name: str, split: str, root: str | Path = "data", transform: Cal
     raw = root / "raw" / name
     records = [r for r in SUPPORTED[name].load_records(raw) if r["annotation_id"] in wanted]
     records = [{**r, "species": r["species"]} for r in records]
-    return FishDataset(records, info["classes"], _make_store(name, raw), transform, crop, margin)
+    cache = None
+    if crop_cache:
+        if split == "all":
+            raise ValueError("the crop cache is kept per split; use 'train', 'val' or 'test'")
+        cache = CropCache(cache_dir(root, name, margin, split) if crop_cache is True else crop_cache)
+    return FishDataset(records, info["classes"], _make_store(name, raw), transform, crop, margin, cache)
 
 
 def build_splits(name: str, root: str | Path = "data", cfg: dict | None = None) -> dict:

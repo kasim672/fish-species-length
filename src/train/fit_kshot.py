@@ -19,11 +19,13 @@ from src.species.evaluate import cross_setting, perturbation_drops, run_kshot
 from src.train.extract_features import feature_path
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/species.yaml")
     ap.add_argument("--backbones", nargs="*", default=None)
-    a = ap.parse_args()
+    ap.add_argument("--perturbation-only", action="store_true",
+                    help="score the perturbed features only; keep the k-shot files already written")
+    a = ap.parse_args(argv)
     cfg = load_yaml(a.config)
     res = Path(cfg["results_dir"])
     from src.data.registry import class_names
@@ -40,14 +42,18 @@ def main():
         Xtr, ytr, mtr = load_features(p_tr)
         Xte, yte, mte = load_features(p_te)
         k = cfg["kshot"]
-        rows = run_kshot(Xtr, ytr, Xte, yte, num_classes, k["classifiers"], list(k["ks"]) + [None], k["seeds"],
-                         k["n_boot"], k.get("clf_kwargs"), subsets)
-        save_json({"backbone": bb, "dataset": cfg["dataset"], "rows": rows}, res / f"kshot_{bb}.json")
         cs = cfg["cross_setting"]
+        rows = []
+        if not a.perturbation_only:
+            rows = run_kshot(Xtr, ytr, Xte, yte, num_classes, k["classifiers"], list(k["ks"]) + [None], k["seeds"],
+                             k["n_boot"], k.get("clf_kwargs"), subsets)
+            save_json({"backbone": bb, "dataset": cfg["dataset"], "rows": rows}, res / f"kshot_{bb}.json")
         Xall = np.concatenate([Xtr, Xte])
         yall = np.concatenate([ytr, yte])
         sall = np.concatenate([mtr["setting"], mte["setting"]])
-        if len(np.unique(sall)) < 2:
+        if a.perturbation_only:
+            pass
+        elif len(np.unique(sall)) < 2:
             # With one capture setting the diagonal split is by image, not by tray, and it pools the test split.
             print(f"skip cross-setting for {bb}: only one capture setting present")
         else:

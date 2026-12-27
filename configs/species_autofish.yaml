@@ -1,0 +1,34 @@
+# E5b: AutoFish within-setting run. Same extraction and classifier code as configs/species.yaml, other dataset.
+# Features go to the same folder (file names carry the dataset name); result files go to their own folder.
+backbones: [bioclip, dinov2_s, vit_s16, resnet50]
+resize_mode: pad
+batch_size: 64
+num_workers: 2
+amp: false
+features_dir: data/features
+results_dir: results/species_autofish
+
+dataset: autofish
+train_split: train
+test_split: test
+
+kshot:
+  ks: [1, 5, 10, 25]
+  seeds: [0, 1, 2]
+  classifiers: [ncm, logreg, knn]
+  clf_kwargs:
+    logreg: {C: 1.0}
+    knn: {k: 5}
+  n_boot: 1000
+
+cross_setting:
+  classifier: logreg
+  k: null
+  seed: 0
+
+perturbation:
+  names: []
+  severities: []
+  seed: 0
+
+taxa_file: configs/species_taxa.yaml

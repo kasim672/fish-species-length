@@ -212,3 +212,11 @@ def test_run_tray_with_fake_dataset_and_segmenter(monkeypatch):
     assert res["pictures"] == 1 and res["loo"]["n"] == 3 and res["loo"]["mape"] < 0.05
     with pytest.raises(ValueError):
         ev.run_tray("test", "classical", None)
+
+
+def test_synthetic_reports_no_reference_arm():
+    from src.size.evaluate import evaluate_synthetic
+    res = evaluate_synthetic(n=6, seed0=0, segmenter="classical")
+    arm = res["no_reference_fixed_scale"]
+    assert arm is not None and arm["n"] >= 1
+    assert res["no_reference_scale_px_per_cm"] > 0
