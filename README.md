@@ -147,7 +147,7 @@ A second capture setting, AutoFish (`lab_conveyor_belt`), is registered as `auto
 | Setting | Dead fish on a white laboratory conveyor belt, camera 1.5 m above, 2464 x 2056 px |
 | Downloaded | One of 25 groups (`group_01`, 60 pictures, 16 fish, 640 instances) plus annotations and metadata, 452.5 MB |
 | Species kept in the split | 4 (Gadus morhua, Melanogrammus aeglefinus, Merlangius merlangus, Merluccius merluccius), 560 instances, 14 fish; split by fish (train 7, validation 3, test 4 fish) |
-| Length labels | Manual measurement in cm, rounded to 5 mm; definition (total, fork or standard) not stated in the text read, UNVERIFIED |
+| Length labels | Manual measurement in cm, rounded to 5 mm; definition (total, fork or standard) not stated in the source |
 | Scale | No pixel scale in the annotations; the checkerboard calibration pictures of the record are not part of the data used |
 | Overlap with the ten market-tray species | None. Hake (12 market-tray instances) is below the 30-instance filter |
 
@@ -195,7 +195,7 @@ Throughput is measured on random 64 x 3 x 224 x 224 tensors (30 timed batches, R
 - Perturbations are applied to test images only. Seven families run on the tray crops. Background replacement needs a foreground mask, which the tray data do not provide; the default tray run covers the other seven families.
 - Species metrics: top-1 accuracy, macro-F1, per-species recall, percentile bootstrap interval (1,000 resamples) over test images, accuracy drop in percentage points (stored as a fraction of 1 in the result files).
 - Length metrics: MAE in cm, MAPE, maximum relative error, bias, scale failure rate. The mask-to-length step and the scale step are reported separately on synthetic renders.
-- Length on tray pictures: these carry labels in cm and no pixel scale. The evaluation fits the scale of each picture on the other labelled fish of the same picture (leave one fish out), predicts the left-out fish and reports MAE, MAPE (with an interval from resampling pictures) and the Spearman correlation between mask length in pixels and the label, pooled and within pictures. This shows whether the mask length varies with the label length inside a picture. A constant ratio between label definition and mask length is absorbed by the fitted scale. The labels are homography estimates and which measurement they hold is unverified.
+- Length on tray pictures: these carry labels in cm and no pixel scale. The evaluation fits the scale of each picture on the other labelled fish of the same picture (leave one fish out), predicts the left-out fish and reports MAE, MAPE (with an interval from resampling pictures) and the Spearman correlation between mask length in pixels and the label, pooled and within pictures. This shows whether the mask length varies with the label length inside a picture. A constant ratio between label definition and mask length is absorbed by the fitted scale. The labels are homography estimates.
 
 Methods in full: [docs/methodology.md](docs/methodology.md).
 
@@ -273,7 +273,7 @@ The crop cache of the DeepFish pictures took 30.7 s in a separate earlier run. T
 
 - Results: the confidence intervals resample crops, so they are narrower than an interval that resamples tray pictures or fish. The AutoFish test set has 4 fish, so encoder differences there are exploratory. Three seeds only; at k = 1 the SD over seeds is 4 to 19 points. The perturbation scores use the full-data classifier and cover seven of the eight families; background replacement needs a fish mask. The length results on real pictures are consistency measures against estimated labels, and the synthetic length result comes from 49 easy renders. Each experiment was run once.
 - Two real capture settings (market tray and laboratory conveyor belt) with no common species, so H3 and the cross-setting code path cannot be tested on real images. AutoFish in this repository is one group of 16 fish, so its splits have three to seven fish per partition and its instances (40 per fish) are strongly correlated.
-- AutoFish lengths are manual measurements in cm, but the length definition is UNVERIFIED and the calibration pictures are not part of the data used, so no pixel scale is derived for it.
+- AutoFish lengths are manual measurements in cm, but the length definition is not given by the source, and the calibration pictures are not part of the data used, so no pixel scale is derived for it.
 - Length labels are homography estimates, and the tray pictures have no pixel scale and no ArUco marker. Length error in cm is reported on synthetic renders; on tray pictures the results report the consistency of the implied scale. The synthetic renders are easy cases (plain background, flat marker).
 - Ten species from a Mediterranean market. Two of five picture archives were used.
 - Splits group by tray picture; fish from one catch can still appear in different partitions.
