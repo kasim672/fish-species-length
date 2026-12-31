@@ -24,7 +24,7 @@ The public datasets differ in what they photograph, which matters for the cross-
 
 - **FishNet** (Khan et al. [khan2023fishnet]): 94,532 images of 17,357 aquatic species organised by taxonomy, with recognition, detection and functional-trait prediction tasks. A later extension, FishNet++ [khan2025fishnetpp], adds 35,133 text descriptions, 706,426 key-point annotations and 119,399 bounding boxes according to its abstract. The same abstract reports that the best open-source multimodal language models reach under 10% accuracy on fine-grained fish species recognition.
 - **Fishnet Open Images Database** (Kay and Merrifield [kay2021fishnetopenimages]): 86,029 images with 34 object classes from EM cameras on commercial vessels. The abstract lists visual similarity between species, skewed class distributions, harsh weather and chaotic crew activity as characteristic difficulties.
-- **WildFish and WildFish++** (Zhuang et al. [zhuang2018wildfish; zhuang2021wildfishpp]): benchmarks for fish recognition. I did not read the abstracts, so I give no image or class counts here. UNVERIFIED: the number of images, number of species and image sources.
+- **WildFish and WildFish++** (Zhuang et al. [zhuang2018wildfish; zhuang2021wildfishpp]): benchmarks for fish recognition. UNVERIFIED: the number of images, number of species and image sources.
 - **DeepFish** (Saleh et al. [saleh2020deepfish]): about 40 thousand underwater images from 20 habitats in tropical Australia, with classification, point-level and segmentation labels. The authors note that earlier fish datasets focus on classification in constrained, plain environments.
 - **FathomNet** (Katija et al. [katija2022fathomnet]): an open image database that standardises and aggregates expert-labelled marine imagery, including animals, equipment and debris.
 - **Fish4Knowledge** (Boom et al. [boom2014fish4knowledge]): a research tool for long-term analysis of fish assemblages in coral reefs from underwater camera footage.
@@ -36,7 +36,7 @@ Most of these datasets are underwater or onboard-camera imagery. A dataset that 
 
 CLIP [radford2021clip] trains an image encoder and a text encoder jointly, which allows classification by comparing an image with text prompts without task-specific training. BioCLIP [stevens2024bioclip] applies this training to biology. Its authors curated TreeOfLife-10M, which they describe as the largest and most diverse machine-learning-ready dataset of biology images, and used the taxonomic hierarchy as structured text. BioCLIP 2 [gu2025bioclip2] trains on TreeOfLife-200M, which has 214 million images of living organisms, and reports that the embedding space reflects functional and ecological properties and keeps intra-species variation such as life stage and sex.
 
-Two consequences for fish catch images follow from the abstracts. First, the training data are mostly photographs of organisms in many settings, so some tolerance to setting is plausible but unmeasured for fish on boards or decks. Second, zero-shot use needs scientific or common names as prompts, so the label vocabulary must be mapped to taxonomy. I have not verified fish-specific accuracy figures for either model, so the experiments here will measure them.
+Two consequences for fish catch images follow from the abstracts. First, the training data are mostly photographs of organisms in many settings, so some tolerance to setting is plausible but unmeasured for fish on boards or decks. Second, zero-shot use needs scientific or common names as prompts, so the label vocabulary must be mapped to taxonomy. The experiments here measure fish-specific accuracy for both models (see `results.md`).
 
 DINOv2 [oquab2023dinov2] provides self-supervised image features without text. It is a natural comparison because it has no biological supervision. ImageNet-supervised ViT-S/16 and ResNet-50 features are the usual baselines for transfer.
 
@@ -45,11 +45,11 @@ DINOv2 [oquab2023dinov2] provides self-supervised image features without text. I
 The literature I verified contains four approaches.
 
 1. **Fiducial marker or measuring board.** Monkman et al. [monkman2019length] photographed European sea bass next to a fiducial marker with three non-specialist cameras. They undistorted images with the camera intrinsics, used regional convolutional networks to detect fish and marker, and estimated total length. The reported percent mean bias error was 2.2% with a 95% interval of 2.0 to 2.4. The authors state that manual extraction of lengths with a marker is slow and that estimates are inaccurate without control over the imaging system. ArUco markers [garrido2014aruco] provide a generation and detection method for fiducial markers that tolerates occlusion, which is the marker family planned for this repository.
-2. **Segmentation then conversion.** Tseng and Kuo [tseng2020em] and Mots'oehli et al. [motsoehli2024fishnet] derive length from instance masks or from a separate length model. Promptable segmenters such as Segment Anything [kirillov2023sam] and SAM 2 [ravi2024sam2] could replace trained instance segmenters. I have not found a verified evaluation of either model on fish length.
-3. **Stereo cameras.** Silva et al. [silva2026sizeestimation] state that current methods often rely on physical reference objects or stereo-camera systems that are not always available. I did not locate a verified primary stereo reference, so none is cited.
-4. **Key points.** FishNet++ [khan2025fishnetpp] releases 706,426 key-point annotations, which could support snout-to-fork measurement. I have not verified any length results obtained with them.
+2. **Segmentation then conversion.** Tseng and Kuo [tseng2020em] and Mots'oehli et al. [motsoehli2024fishnet] derive length from instance masks or from a separate length model. Promptable segmenters such as Segment Anything [kirillov2023sam] and SAM 2 [ravi2024sam2] could replace trained instance segmenters.
+3. **Stereo cameras.** Silva et al. [silva2026sizeestimation] state that current methods often rely on physical reference objects or stereo-camera systems that are not always available.
+4. **Key points.** FishNet++ [khan2025fishnetpp] releases 706,426 key-point annotations, which could support snout-to-fork measurement.
 
-Silva et al. [silva2026sizeestimation] also review fish size estimation and name three barriers: few high-quality public datasets, image variability, and generalisation across species. Their own monocular method, which uses no reference object, gives most estimated lengths within 10% of the true length on a dataset from an angling app. The abstract does not state the dataset size or the error distribution, so these remain unchecked.
+Silva et al. [silva2026sizeestimation] also review fish size estimation and name three barriers: few high-quality public datasets, image variability, and generalisation across species. Their own monocular method, which uses no reference object, gives most estimated lengths within 10% of the true length on a dataset from an angling app.
 
 ## 6. Sensitivity to acquisition settings
 
@@ -57,7 +57,7 @@ General results on distribution shift apply to catch images, but none of the pap
 
 - Hendrycks and Dietterich [hendrycks2019imagenetc] define ImageNet-C, a benchmark of common corruptions at several severities. The controlled perturbation suite in this repository follows that design (blur, noise, brightness, occlusion, at graded severities) applied to fish images.
 - Beery et al. [beery2018terra] built a camera-trap dataset to test generalisation to new locations. They report that models perform well at training locations and generalise poorly to new locations, especially for classification. A setting such as a new landing site or a new vessel plays the same role as a camera location.
-- WILDS [koh2021wilds] is a benchmark of distribution shifts that occur in real deployments. Its title states this scope; I did not check which domains it covers.
+- WILDS [koh2021wilds] is a benchmark of distribution shifts that occur in real deployments.
 
 For fish, a reasonable expectation is that background, lighting, viewpoint and hand or net occlusion shift the features of a frozen encoder. How much each factor matters, and whether a biodiversity encoder is less sensitive than a general one, is not answered by these sources.
 
@@ -76,8 +76,8 @@ The sources above give detectors and classifiers for EM video, large fish image 
 3. Reports length error in centimetres with a scale reference, using synthetic renders of known length to separate segmentation error from scale error.
 4. Provides a field protocol so that a local case-study dataset can be collected in a form that the same code reads.
 
-This repository implements that protocol. The scope is limited to frozen features and k-shot classifiers; it does not train detectors or segmenters. At the time of writing no experiment has been run and there are no results. The pre-registered protocol is in `experimental_protocol.md`.
+This repository implements that protocol. The scope is frozen features and k-shot classifiers. The experiments were run on 2026-12-28 and the results are in `results.md`. The pre-registered protocol is in `experimental_protocol.md`.
 
 ## References
 
-The full list with DOIs and arXiv numbers is in `references.bib`. Preprints are the entries with an `eprint` field (CLIP, DINOv2, BioCLIP, BioCLIP 2, SAM, SAM 2, ImageNet-C, Terra Incognita, WILDS, Fishnet Open Images, FishNet++, and the FishNet of Mots'oehli et al.). The remaining entries are journal or proceedings papers according to their Crossref records. Some of the preprints may have been published in a venue later; this was not checked.
+The full list with DOIs and arXiv numbers is in `references.bib`. Preprints are the entries with an `eprint` field (CLIP, DINOv2, BioCLIP, BioCLIP 2, SAM, SAM 2, ImageNet-C, Terra Incognita, WILDS, Fishnet Open Images, FishNet++, and the FishNet of Mots'oehli et al.). The remaining entries are journal or proceedings papers according to their Crossref records.

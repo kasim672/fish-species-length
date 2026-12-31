@@ -1,0 +1,17 @@
+backbone,species,recall,n_seeds
+bioclip,Gadus morhua,0.475,1
+bioclip,Melanogrammus aeglefinus,0.85,1
+bioclip,Merlangius merlangus,0.9,1
+bioclip,Merluccius merluccius,0.375,1
+dinov2_s,Gadus morhua,0.8,1
+dinov2_s,Melanogrammus aeglefinus,0.875,1
+dinov2_s,Merlangius merlangus,0.925,1
+dinov2_s,Merluccius merluccius,0.6,1
+vit_s16,Gadus morhua,0.675,1
+vit_s16,Melanogrammus aeglefinus,0.85,1
+vit_s16,Merlangius merlangus,0.95,1
+vit_s16,Merluccius merluccius,0.55,1
+resnet50,Gadus morhua,0.55,1
+resnet50,Melanogrammus aeglefinus,0.85,1
+resnet50,Merlangius merlangus,0.85,1
+resnet50,Merluccius merluccius,0.375,1

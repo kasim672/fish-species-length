@@ -1,0 +1,27 @@
+{
+  "mode": "tray",
+  "n_rows": 206,
+  "loo": {
+    "n": 206,
+    "mae_cm": 1.31608923115577,
+    "mape": 0.08509132227039005,
+    "max_rel_error": 0.5519674356225724,
+    "bias_cm": -0.2139370052347397,
+    "rmse_cm": 2.0405155568978866
+  },
+  "loo_mape_ci95_over_pictures": [
+    0.05989724755822538,
+    0.11504347932946378
+  ],
+  "rank_correlation": {
+    "pooled_spearman": 0.864663831948577,
+    "within_picture_mean": 0.6093211386314835,
+    "within_picture_median": 0.6833333333333333,
+    "pictures_used": 29,
+    "min_fish_per_picture": 3
+  },
+  "what_this_measures": "Scale-free consistency check. The scale of each picture is fitted on the other labelled fish of the same picture, so an error of the labels' own scale, or a constant ratio between the label definition and the mask longest axis, is absorbed and not measured. The labels are homography estimates, not ruler measurements, and which of the four annotated measurements the label holds is UNVERIFIED. The result shows whether mask length varies with the label length inside one picture. It is not an error in cm against true length.",
+  "split": "test",
+  "pictures": 31,
+  "segmenter": "mobile_sam"
+}

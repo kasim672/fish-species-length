@@ -1,0 +1,66 @@
+WEBVTT
+
+00:00:00.080 --> 00:00:05.110
+How many labelled photos per species does
+a frozen model need to identify fish?
+
+00:00:05.580 --> 00:00:06.980
+Which image changes break it?
+
+00:00:07.020 --> 00:00:09.630
+2,191 fish,
+
+00:00:09.980 --> 00:00:10.880
+10 species,
+
+00:00:11.140 --> 00:00:13.430
+294 market-tray pictures.
+
+00:00:13.920 --> 00:00:15.370
+BioCLIP stays frozen.
+
+00:00:15.720 --> 00:00:18.830
+A simple classifier learns
+from a few labelled images.
+
+00:00:19.460 --> 00:00:21.230
+Test crops are altered seven ways.
+
+00:00:23.000 --> 00:00:24.770
+With 5 images per species,
+
+00:00:25.060 --> 00:00:27.040
+accuracy is 82.4 percent.
+
+00:00:27.080 --> 00:00:32.230
+All 1,298 training
+crops give 92.9 percent.
+
+00:00:32.860 --> 00:00:35.230
+Zero-shot gives 60.4 percent.
+
+00:00:36.000 --> 00:00:37.170
+Blur breaks it most.
+
+00:00:37.620 --> 00:00:38.750
+At severity 5,
+
+00:00:39.000 --> 00:00:42.230
+Gaussian blur drops
+accuracy 48 to 69 points.
+
+00:00:42.640 --> 00:00:44.330
+On synthetic renders with a marker,
+
+00:00:44.720 --> 00:00:47.480
+length error is 0.80 percent.
+
+00:00:47.520 --> 00:00:50.590
+Market-tray photos and
+a laboratory conveyor.
+
+00:00:51.040 --> 00:00:53.040
+Length uses 49 synthetic renders.
+
+00:00:53.080 --> 00:00:56.210
+Three seeds, each experiment run once.

@@ -1,0 +1,45 @@
+{
+  "mode": "synthetic",
+  "segmenter": "mobile_sam",
+  "n_requested": 50,
+  "seed0": 0,
+  "failures": {
+    "no_marker": 1,
+    "other": 0
+  },
+  "failure_rate": 0.02,
+  "full_pipeline": {
+    "n": 49,
+    "mae_cm": 0.2645050794823748,
+    "mape": 0.0090739325643239,
+    "max_rel_error": 0.019102480120222094,
+    "bias_cm": -0.25587641661670263,
+    "rmse_cm": 0.3001121133476774
+  },
+  "no_reference_fixed_scale": {
+    "n": 49,
+    "mae_cm": 7.014123473433331,
+    "mape": 0.2609669391795261,
+    "max_rel_error": 1.0181452545450083,
+    "bias_cm": 0.5157929152897761,
+    "rmse_cm": 8.22426879395371
+  },
+  "no_reference_scale_px_per_cm": 16.818578137986083,
+  "mask_step_true_scale": {
+    "n": 49,
+    "mae_cm": 0.5705838213295382,
+    "mape": 0.01835913513430828,
+    "max_rel_error": 0.02312100366885955,
+    "bias_cm": -0.5705838213295382,
+    "rmse_cm": 0.5889952428632649
+  },
+  "scale_step_px_per_cm": {
+    "n": 49,
+    "mae_px_per_cm": 0.16455213077472927,
+    "mape": 0.009596990770277815,
+    "max_rel_error": 0.024278276025819997,
+    "bias_px_per_cm": -0.16363380373113579,
+    "rmse_px_per_cm": 0.1808890133668434
+  },
+  "what_this_measures": "Renders with a plain background, a flat marker in the fish plane and known length. They are easy cases and do not predict accuracy on real pictures."
+}

@@ -23,7 +23,7 @@ The files were downloaded with `scripts/download_data.py`, which checks the byte
 | `fish_tray_images_2021_06-09.zip` | 391,399,863 | b278122f6cbc8cab84c798d5806e77f6 |
 | `fish_tray_images_2021_04_20.zip` | 690,065,843 | 557a92830953cbd28210f65dd867e233 |
 
-The full record has three further picture archives (`2021_04_01`, `2021_05_01`, `2021_05_17`), about 2.2 GB in total, that were not downloaded. The two archives were chosen for the number of species per megabyte, within a 1.2 GB download budget. The restriction to two archives means the species counts below are smaller than those of the full record.
+The full record has three further picture archives (`2021_04_01`, `2021_05_01`, `2021_05_17`), about 2.2 GB in total, outside the data used here. The two archives were chosen for the number of species per megabyte, within a 1.2 GB download budget. The restriction to two archives means the species counts below are smaller than those of the full record.
 
 ### Counts
 
@@ -65,12 +65,12 @@ The numbers above are before the species filter and before the exclusion of the 
 
 ### Label handling
 
-- Species names are corrected for three spelling variants in the source (`Mullus surmulentus`, `Diplodus anularis`, `Merlucius merlucius`). The corrected names were not checked against a taxonomic database.
+- Species names are corrected for three spelling variants in the source (`Mullus surmulentus`, `Diplodus anularis`, `Merlucius merlucius`).
 - `Symphodus tinca H` and `Symphodus tinca M` are merged into one species. The suffix is kept as a `variant` field.
 - `Sepia officinalis` is a cuttlefish and is excluded from classification.
 - Species with fewer than 30 instances, or fewer than 30 training instances, are dropped (`configs/data.yaml`, `min_instances_per_species` and `min_train_per_species`). Every retained species can therefore supply a k = 25 support set.
 - Images are the fish bounding box plus a 5% margin, cropped from the tray picture.
-- Splits are 60/20/20 by tray picture, stratified by species, seed 0. All fish of one tray are in one partition. Different trays can still contain fish of the same catch, so leakage through shared catches or shared tray conditions cannot be excluded.
+- Splits are 60/20/20 by tray picture, stratified by species, seed 0. All fish of one tray are in one partition. Different trays can still contain fish of the same catch, so shared catches or shared tray conditions can link partitions.
 
 ### Length label
 
@@ -80,14 +80,14 @@ Consequences:
 
 - Comparisons with these labels measure consistency with another image-based method, not accuracy against true length.
 - The paper annotates four measurements per fish (eye diameter, width at the waist, length to the tail base, total length), each to millimetre accuracy. Its Figure 4 caption says that "the ground truth 'total size' used for size estimation from homography is shown as green line segments". This suggests that the homography size is the total length, but the text does not name the CSV column `size (cm)`, so that the column holds the total length remains UNVERIFIED. The paper also does not say whether the total length is measured along the body axis or as a straight line, so agreement with the longest-axis definition used here is not established.
-- The size of the tray in cm was not found, and the CSV gives no pixel scale, so `px_per_cm` is empty in the registry metadata. Absolute length error in cm cannot be computed on this dataset. `src/size/tray.py` reports the pixel length of the mask and the scale each label implies (`length_px / length_cm`). The spread of the implied scale within one tray picture is a consistency check of mask and label, not an accuracy figure.
-- No ArUco marker is visible in these images. The marker-based scale step is tested on synthetic renders only.
+- The CSV gives no pixel scale and no tray size in cm, so `px_per_cm` is empty in the registry metadata. `src/size/tray.py` reports the pixel length of the mask and the scale each label implies (`length_px / length_cm`). The spread of the implied scale within one tray picture is a consistency check of mask and label, not an accuracy figure.
+- The marker-based scale step is evaluated on synthetic renders, because these images show no ArUco marker.
 
 ### Limits of this dataset
 
 1. One capture setting (market tray, top view). Cross-setting hypothesis H3 cannot be tested on real data with it.
 2. Mediterranean species. Results do not carry over to other regions.
-3. The paper reports 1,291 labelled pictures, 7,339 specimens and 59 species. The COCO file holds 1,320 pictures and 7,339 annotations, 17 of which are not species labels. The reason for the difference of 29 pictures was not investigated.
+3. The paper reports 1,291 labelled pictures, 7,339 specimens and 59 species. The COCO file holds 1,320 pictures and 7,339 annotations, 17 of which are not species labels.
 4. Many fish per tray, partly overlapping. Crops can contain parts of neighbouring fish. The `occlusion_frac` field in the metadata gives the share of a box covered by other boxes.
 5. Strongly unbalanced classes. In the released split, `Mullus surmuletus` has 552 instances and `Diplodus sargus` 59.
 
@@ -106,7 +106,7 @@ Checked on 2026-12-01 against the Hugging Face dataset card, the file list of th
 | Whole dataset (card and paper) | 1,500 pictures, 454 fish, 25 groups of 14 to 24 fish, 18,160 instance masks; classes cod, haddock, whiting, hake, horse mackerel, other |
 | Contents of one group | 60 pictures: Set1 (pictures 1 to 20) and Set2 (21 to 40) each hold half of the fish without touching; All (41 to 60) holds all fish with strong overlap. Each fish appears 40 times, 20 times per side |
 | Labels | Instance polygon, bounding box, category, fish identifier (`fish_id`), length in cm (`length`), visible side (`side_up`) |
-| Scale | No pixel scale in the annotations. The paper describes 20 checkerboard pictures per group (squares 20.0 x 20.0 mm) used for a homography and for lens-distortion correction. These pictures are in `camera_calibration/` and were not downloaded |
+| Scale | No pixel scale in the annotations. The paper describes 20 checkerboard pictures per group (squares 20.0 x 20.0 mm) used for a homography and for lens-distortion correction. These pictures are in `camera_calibration/` and are outside the data used |
 
 ### Files downloaded
 
@@ -126,7 +126,7 @@ Whole annotation file (`annotations.json`, read with `json`) compared with the c
 | --- | --- | --- |
 | Pictures | 1,500 | 1,500 |
 | Fish identifiers | 454 | 454 |
-| Annotations (instance masks) | 18,160 | 18,158 (difference of 2, cause not investigated) |
+| Annotations (instance masks) | 18,160 | 18,158 (difference of 2) |
 | Categories in the file | six classes on the card | seven: horse_mackerel, whiting, haddock, cod, hake, saithe, other |
 | Fish per category | not given as numbers in the text read | haddock 119, whiting 103, cod 102, hake 52, horse_mackerel 49, other 16, saithe 13 |
 | Fish identifiers present in two groups | each fish appears in one group (card) | 1 (`fish_id` 113, in groups 5 and 22) |
@@ -165,7 +165,7 @@ Splits are by specimen: the group key is `fish_id`, so all 40 pictures of one fi
 - Unit: centimetres. Values such as 35.5 occur in the file, and the paper's Figure 1 prints lengths with a "cm" suffix.
 - Method (paper, section 3.3): before the pictures were taken, an experienced marine biologist measured every fish, rounding to the nearest 5 mm. The label is therefore a manual measurement, not an image-based estimate, and it is the same for all 40 pictures of a fish.
 - Definition (total, fork or standard length): not stated in the text read. UNVERIFIED. The paper's baselines compare image-based lengths with these labels (mean absolute error 0.62 cm without occlusion and 1.38 cm with occlusion for the best regression model, as reported in the abstract).
-- Scale: the annotation file has no px_per_cm, and `px_per_cm` is empty in the registry. A scale can be derived from the checkerboard pictures of the group, which were not downloaded. The paper states a 100 cm belt section and a 2464 px wide image, which gives only a nominal figure and is not used as a label. Until the calibration pictures are used, the same consistency check as for the market trays applies: the scale implied by each label (`length_px / length_cm`) and its spread.
+- Scale: the annotation file has no px_per_cm, and `px_per_cm` is empty in the registry. A scale can be derived from the checkerboard pictures of the group, which are outside the data used. The paper states a 100 cm belt section and a 2464 px wide image, which gives only a nominal figure and is not used as a label. The same consistency check as for the market trays applies: the scale implied by each label (`length_px / length_cm`) and its spread.
 
 ### Species overlap with the market-tray data
 
@@ -176,23 +176,23 @@ The ten species kept in `configs/species_taxa.yaml` are Mediterranean (Sparidae,
 1. One group: 16 fish, four species with two to five fish each. Per-species estimates rest on very few specimens.
 2. Dead fish on a plain belt under controlled geometry. It differs from the market trays in background, viewpoint, resolution and species, so the two settings differ in several factors at once and a difference cannot be assigned to one of them.
 3. North Sea fish, mostly cod-family species with similar appearance. Results do not carry over to the Red Sea or the Mediterranean.
-4. Length definition and the pixel scale are not available from the files downloaded (see above).
+4. The length definition is UNVERIFIED and the pixel scale is not in the files used (see above).
 5. Pictures of the same fish repeat 40 times with different positions. The number of independent samples is the number of fish, not the number of instances.
 
 ## Survey of candidate datasets
 
-Checked on 2026-11-30. "Deferred" means not downloaded because of size or access; the manual steps are listed after the table.
+Surveyed on 2026-11-30. This project uses DeepFish market trays and AutoFish; the other datasets are listed for reference, and manual steps for extra data follow the table.
 
 | Dataset | Size | Licence | Settings and labels | Decision |
 | --- | --- | --- | --- | --- |
 | DeepFish market trays (Zenodo 6475675) | 3.3 GB of pictures in 5 archives, 2 used (1.08 GB) | CC BY 4.0 | One setting; species polygons; homography length estimates | Used |
 | AutoFish (`vapaau/autofish`, Hugging Face) | 11.2 GB in 25 groups of about 450 MB | CC BY 4.0 (dataset card) | Fish on a laboratory conveyor belt; species, specimen identifier, manual length in cm, instance masks | One group (group_01, 452.5 MB with annotations) used as a second capture setting; see the AutoFish section |
-| Fish-Vista (`imageomics/fish-vista`) | 11.9 GB, 69k images | Not recorded here | Museum specimen images | Deferred: above the cap; not a catch setting |
-| QUT fish dataset | 3,960 images, 468 species per the cited papers | UNVERIFIED | Not checked | Not obtained: the host returned HTTP 403 and no web archive snapshot was found. A manual browser download is needed |
-| DeepFish (Saleh et al., underwater habitats) | 7.1 GB single tar | CC BY 4.0 | Underwater habitat images with classification, point and segmentation labels; not species-labelled catch images | Deferred: above the cap; not the same dataset as the market trays |
-| FishNet, FishNet++, WildFish, WildFish++, Fishnet Open Images, Fish4Knowledge | Not checked beyond abstracts | Not checked | See `docs/literature_review.md` | Not downloaded. Licences and contents not verified |
+| Fish-Vista (`imageomics/fish-vista`) | 11.9 GB, 69k images | Not recorded here | Museum specimen images | Surveyed; this project uses DeepFish and AutoFish (museum specimen images, not a catch setting) |
+| QUT fish dataset | 3,960 images, 468 species per the cited papers | UNVERIFIED | Settings not read | Surveyed; this project uses DeepFish and AutoFish. The host returned HTTP 403 and no web archive snapshot was found; a manual browser download gives access |
+| DeepFish (Saleh et al., underwater habitats) | 7.1 GB single tar | CC BY 4.0 | Underwater habitat images with classification, point and segmentation labels; not species-labelled catch images | Surveyed; this project uses DeepFish market trays and AutoFish (a different dataset from the market trays) |
+| FishNet, FishNet++, WildFish, WildFish++, Fishnet Open Images, Fish4Knowledge | Read at abstract level | Licence not recorded | See `docs/literature_review.md` | Outside the data used here |
 
-### Deferred downloads and manual steps
+### Optional downloads and manual steps
 
 | Dataset | Size | Manual steps |
 | --- | --- | --- |

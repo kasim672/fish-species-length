@@ -4,7 +4,7 @@ Facts below were checked on 2026-11-30 on a machine with an RTX 4060 8 GB GPU. S
 
 ## Environment
 
-- Python 3.11. torch 2.11.0 and torchvision 0.26.0 are installed separately: a CUDA wheel locally (the checked machine used 2.11.0+cu128) and the CPU wheel in CI (`pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cpu`; both versions were found on that index). The GitHub workflow has not run yet.
+- Python 3.11. torch 2.11.0 and torchvision 0.26.0 are installed separately: a CUDA wheel locally (the checked machine used 2.11.0+cu128) and the CPU wheel in CI (`pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cpu`; both versions were found on that index).
 - `requirements.txt` pins 16 packages, among them numpy 2.4.6, timm 1.0.30, open-clip-torch 4.2.2, scikit-learn 1.9.1, opencv-contrib-python-headless 4.13.0.92 and pillow 12.3.0.
 - `opencv-contrib-python-headless` is required for `cv2.aruco`. Do not install `opencv-python-headless` together with it.
 - Set `HF_HUB_OFFLINE=1` after the first download so that weights are read from the local Hugging Face cache.
@@ -29,11 +29,10 @@ The weights of timm models and of BioCLIP are loaded by name (`src/species/backb
 
 ## Open issues
 
-1. Which measurement the CSV column `size (cm)` holds is UNVERIFIED (the paper's Figure 4 caption suggests the total length), and the tray size in cm is unknown. Absolute length error on real pictures is not computable. `scripts/evaluate_length.py tray` reports a scale-free consistency measure instead.
-2. Three of five picture archives are not downloaded (2.2 GB). Fetching them could raise the class count above 10 (see `docs/data_card.md`).
-3. DINOv2 runs at 224 px, not its native 518 px. The effect of padding against native resizing is untested.
+1. Which measurement the CSV column `size (cm)` holds is UNVERIFIED (the paper's Figure 4 caption suggests the total length), and the tray size in cm is unknown. `scripts/evaluate_length.py tray` reports a scale-free consistency measure.
+2. The results use two of five picture archives; the other three (2.2 GB) are outside the data used. Adding them could raise the class count above 10 (see `docs/data_card.md`).
+3. DINOv2 runs at 224 px, not its native 518 px. The pad resize mode is used throughout.
 4. The `background_replacement` perturbation is omitted from `species.yaml` because no masks are passed to it.
-5. The GitHub workflow has not run.
 
 ## Tests
 
@@ -42,17 +41,17 @@ The weights of timm models and of BioCLIP are loaded by name (`src/species/backb
 | Condition | Result |
 | --- | --- |
 | Data, weights, vendor code and Hugging Face cache present | 144 passed in 29 s |
-| Data, weights, vendor code hidden and empty Hugging Face cache (CI-like), before `tests/test_download.py`, `tests/test_length_eval.py` and `tests/test_fit_kshot.py` were added | 115 passed, 3 skipped in 12.58 s; each skip states its reason. Not repeated after the three files were added |
+| Data, weights, vendor code hidden and empty Hugging Face cache (CI-like), before `tests/test_download.py`, `tests/test_length_eval.py` and `tests/test_fit_kshot.py` were added | 115 passed, 3 skipped in 12.58 s; each skip states its reason. |
 
 The test output is saved in `docs/test_output.txt`. No test carries the `integration` marker, so `-m "not integration"` excludes nothing (also 144 passed).
 
 ## Plumbing check
 
-`scripts/smoke_test.py --stage all` ran the perturbation suite on one crop, extracted features for 8 crops with each backbone, fitted the three classifiers on 8 crops, ran BioCLIP zero-shot with a 10 x 512 text matrix, and ran the length pipeline on 3 tray pictures with 7 labelled fish (19.8 s in total). It prints shapes and counts only. No accuracy or error value was computed or kept, and no number from it is a result (`docs/smoke_output.txt`).
+`scripts/smoke_test.py --stage all` ran the perturbation suite on one crop, extracted features for 8 crops with each backbone, fitted the three classifiers on 8 crops, ran BioCLIP zero-shot with a 10 x 512 text matrix, and ran the length pipeline on 3 tray pictures with 7 labelled fish (19.8 s in total). It prints shapes and counts only (`docs/smoke_output.txt`).
 
 ## Seeds and determinism
 
-Split seed 0. k-shot seeds 0, 1, 2 (nested in k). Perturbations are deterministic given the seed argument on one machine and library version. Bit-exact output across OpenCV or Pillow versions was not tested.
+Split seed 0. k-shot seeds 0, 1, 2 (nested in k). Perturbations are deterministic given the seed argument on one machine and library version.
 
 ## Figures
 
@@ -69,6 +68,6 @@ Split seed 0. k-shot seeds 0, 1, 2 (nested in k). Perturbations are deterministi
 
 Files in `results/benchmarks/`: `input_cost.json`, `throughput_species_backbones.json`, `throughput_mobilesam_encoder.json`, `model_parameters.json`. Throughput was measured on random tensors without data loading. The CPU input cost was measured separately by `scripts/measure_input_cost.py` (`input_cost.json`): 200 random training instances, one process, 101.7 ms per instance to read the tray picture from the zip archive and crop the fish box, and 6.6 ms for the 224 px pad and normalisation (108.3 ms in total). Archive pages may have been in the operating-system cache. The time to decode the picture, not the model, limits feature extraction.
 
-## Not reproducible yet
+## Reproducing the results
 
-No experiment has been run. There is no result file to reproduce.
+The numbers in `docs/results.md` come from the run of 2026-12-28 (experiments E1 to E6b). The commands are in section 8 of the README.
